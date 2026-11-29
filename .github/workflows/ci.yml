@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install
+        run: npm ci
+
+      - name: Build
+        run: npm run build
+
+      - name: Unit tests (language rules, Cloudflare function, translations)
+        run: npm run test:unit
+
+      - name: HTML validation
+        run: npm run test:html
+
+      - name: Install browsers
+        run: npx playwright install --with-deps chromium webkit
+
+      - name: End-to-end tests (Chromium, WebKit, iPhone, Pixel)
+        run: npm run test:e2e
+
+      - name: Synthetic suite against a local Cloudflare Pages emulation (function + headers)
+        run: |
+          node scripts/serve.mjs 4174 --pages &
+          for i in $(seq 1 30); do curl -sf http://localhost:4174/robots.txt >/dev/null && break; sleep 1; done
+          npm run test:synthetic
+        env:
+          SITE_URL: http://localhost:4174
+
+      - name: Upload test report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 14

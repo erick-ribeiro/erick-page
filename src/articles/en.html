@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI in QA isn&#x27;t a prompt. It&#x27;s a process. · Erick Ribeiro</title>
+<meta name="description" content="How I built a QA workflow with AI agents: skills, scripts, sub-agents and guardrails, and what I learned getting it wrong.">
+<link rel="canonical" href="https://erick.page/en/ai-in-qa-is-a-process/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="AI in QA isn&#x27;t a prompt. It&#x27;s a process.">
+<meta property="og:description" content="How I built a QA workflow with AI agents: skills, scripts, sub-agents and guardrails, and what I learned getting it wrong.">
+<meta property="og:url" content="https://erick.page/en/ai-in-qa-is-a-process/">
+<meta property="og:image" content="https://erick.page/assets/artigos/og-site-1200x630-en.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7F4ED">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F4ED;--ink:#1C1A17;--muted:#5F5A51;--rule:#D6CFBF;--red:#B3261E;--serif:"Spectral",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.1875rem;line-height:1.65}
+a{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:.18em}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.top,.art,.foot{max-width:42rem;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;gap:16px;padding-top:28px;font-size:1rem}
+.top a{text-decoration:none}
+.top .lang{font-style:italic;color:var(--muted)}
+.art header{margin:56px 0 36px;padding-bottom:28px;border-bottom:1px solid var(--ink)}
+h1{font-weight:300;font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0}
+.sub{font-style:italic;color:var(--muted);font-size:1.25rem;line-height:1.45;margin:18px 0 0}
+.meta{color:var(--muted);font-size:1rem;margin:18px 0 0}
+h2{font-weight:400;font-size:1.5rem;line-height:1.3;margin:2.2em 0 .5em}
+p,ul,ol{margin:0 0 1em}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:500}
+.fig{margin:2em -20px;max-width:none}
+.fig img{display:block;width:100%;height:auto}
+@media (min-width:900px){.fig{margin:2.4em -8rem}}
+.foot{border-top:1px solid var(--rule);margin-top:56px;padding-top:18px;padding-bottom:48px;font-size:1rem;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../index.html">Erick Ribeiro</a><a class="lang" href="../textos/ia-em-qa-e-processo.html">Ler em português</a></nav>
+<main class="art">
+<article>
+<header>
+<h1>AI in QA isn&#x27;t a prompt. It&#x27;s a process.</h1>
+<p class="sub">How I built a QA workflow with AI agents: skills, scripts, sub-agents and guardrails, and what I learned getting it wrong.</p>
+<p class="meta"><time datetime="2026-12-09">December 9, 2026</time></p>
+</header>
+<p>Every QA I know is using AI. Almost none of them show how.</p>
+<p>I recently left a conversation with other QAs with exactly that feeling. AI use is being encouraged, everyone says they use it more and more, but nobody opens up the process: what instructions they give the agent, what they let it do on its own, where they put a lock.</p>
+<p>And the process is where the difference is. Pasting a requirement into a chat and asking for test cases works the first time. On the fifth try, you get something else. On the tenth, the model makes up an endpoint that doesn't exist.</p>
+<p>So I decided to open up mine.</p>
+<p>I spent this past year building a QA workflow with AI agents, running day to day on a product team. The most important lesson was simple: what changed my results the most wasn't which model I used, but the structure around it.</p>
+<p>People who work with agents call that structure a <em>harness</em>: everything around the model that decides what it can read, do and deliver. I'll show how I built mine, in a way you can reproduce with any tool and in any context.</p>
+<figure class="fig"><picture><source media="(max-width: 700px)" srcset="../assets/artigos/diagrama-harness-celular-en.png"><img src="../assets/artigos/diagrama-harness-en.png" alt="Pencil sketch of the harness: an orchestrator skill runs six steps (read the task, prepare, plan, review with another agent, run, close); every write goes through one locked door before a script calls the API" width="1600" loading="lazy"></picture></figure>
+<h2>1. The common mistake: loose prompt, unstable result</h2>
+<p>A loose prompt has three problems every QA will recognize:</p>
+<ul>
+<li><strong>It isn't repeatable.</strong> The same request gives different outputs. In a test, we'd call that flaky.</li>
+<li><strong>It has no definition of done.</strong> The model stops when it thinks it's finished, not when the process is.</li>
+<li><strong>It has no lock.</strong> If it has write access, it can write what it shouldn't.</li>
+</ul>
+<p>The fix is the same one we use to stabilize a flaky suite: remove what varies for no reason. In a suite, that means fixed test data, mocks and waiting for the right element. In an agent, it means written rules, scripts and templates. The model's creativity stays only where it helps: deciding what to test.</p>
+<h2>2. The design: one orchestrator, a skill per step, scripts to integrate</h2>
+<p>The design that works for me has three layers:</p>
+<ul>
+<li><strong>An orchestrator skill</strong> that knows the whole life cycle of a card: read the task, gather context, plan, prepare the environment, run, record evidence and open defects. It doesn't do everything. It calls the right step at the right time.</li>
+<li><strong>Specialized skills per step.</strong> Each one has its own instructions: what to do, what never to do, when to stop and ask. The environment skill knows how to start only the services the task needs. The test management skill knows how to record each case. The mock skill knows how to change a stub to simulate what you can't reproduce any other way, like a payment gateway timeout.</li>
+<li><strong>Scripts to talk to the other tools.</strong> They create the Jira card, post to Slack, record the result in the test management tool and call the system's APIs to set up test data or check a state. They live in Shell and Python, outside the conversation.</li>
+</ul>
+<p>There's one more piece I really like: <strong>a reviewer sub-agent.</strong> Once the test plan is ready, another agent gets only the card and the plan, without the conversation history, and looks for gaps. It doesn't see the reasoning that produced the plan, so it doesn't inherit the same blind spots. It's peer review, only cheap.</p>
+<h2>3. Skill, MCP or script: when to use each</h2>
+<p>The rule I adopted:</p>
+<ul>
+<li><strong>Conversation (skill) to decide.</strong> What to test, which risk comes first, whether a behavior is a bug or a business rule.</li>
+<li><strong>Script to execute.</strong> Create a card, comment, attach evidence, change status. It's an API call with a fixed payload: the script spends almost no tokens and does it the same way every time. Letting the model build that call spends a lot more and, every now and then, gets a field wrong.</li>
+<li><strong>MCP to explore, and only when there's no script.</strong> Searching for similar cards, reading a thread, opening a documentation page: the question changes every time. If it becomes routine, it becomes a script.</li>
+</ul>
+<h2>4. Guardrails: the agent asks before it writes</h2>
+<p>This is the part that made me comfortable using the agent for real work:</p>
+<ul>
+<li><strong>Every external write needs confirmation.</strong> The agent shows what it's going to create, comment or move, and only runs it after my OK.</li>
+<li><strong>Destructive actions don't exist.</strong> The workflow doesn't delete cards, test cases, evidence or comments. If something has to go, a person deletes it.</li>
+<li><strong>Secrets stay out of the chat.</strong> Credentials live in a local file, read by the script, and are never pasted into the conversation.</li>
+<li><strong>Hooks hold what instructions alone can't.</strong> The model can forget a text instruction. A hook runs before the action and blocks it, for example a message that would go out with a tool's automatic signature.</li>
+</ul>
+<p>A written rule guides. A hook guarantees.</p>
+<h2>5. Delivery templates</h2>
+<p>Bug reports, test plans and PR comments follow fixed templates. A bug has steps, expected result, actual result and evidence. The likely cause in the code only goes in after it's been reproduced. Whoever receives it knows where to look, and whoever reviews the agent's work compares it against a standard, not against the luck of the day.</p>
+<h2>6. Measuring the effect</h2>
+<p>Everything the agent creates carries an origin tag. That lets me separate what came from the AI workflow from the rest, and compare before and after.</p>
+<p>What I've seen:</p>
+<ul>
+<li><strong>tasks spend less time sitting in QA;</strong></li>
+<li><strong>I find more defects per hour of testing,</strong> because the time that used to go to operational work (setting up the environment, recording, attaching) now goes to what matters, which is investigating.</li>
+</ul>
+<p>I won't put numbers here, because every team measures differently. My advice: tag the origin from day one. Without it, you'll only have an impression, not a result.</p>
+<h2>7. What didn't work</h2>
+<ul>
+<li><strong>Rules that contradicted each other.</strong> Two skills with different instructions for the same situation make an indecisive agent. Today each topic has one owner: one skill handles only Jira, one only the test management tool, one only the local environment. The others delegate to it.</li>
+<li><strong>Instructions that were too long.</strong> A huge file gets read halfway. It worked better to separate what always applies from what only applies to one step, and load the second only when that step comes.</li>
+<li><strong>Trusting instructions for what needed a lock.</strong> Every time something went wrong "even though it was written down", the fix became a hook or a script.</li>
+<li><strong>Wanting the agent to decide everything.</strong> The best results came when it decides little and executes well.</li>
+</ul>
+<h2>8. Where to start tomorrow</h2>
+<ol>
+<li>Pick <strong>one</strong> repetitive step in your workflow, like recording evidence.</li>
+<li>Write its skill: what to do, what never to do, when to ask.</li>
+<li>Turn the API part into a script.</li>
+<li>Put a confirmation before any write.</li>
+<li>Tag the origin of whatever it creates and measure for a month.</li>
+</ol>
+<p>Good AI in QA is a good process with a fast engine. The engine changes every quarter; the process is what stays with you.</p>
+<p>How are you structuring AI use in your testing? I'd like to compare notes.</p>
+</article>
+</main>
+<footer class="foot"><a href="../index.html">Back to home</a><span>Erick Ribeiro</span></footer>
+</body>
+</html>

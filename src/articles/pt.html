@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IA em QA não é prompt. É processo. · Erick Ribeiro</title>
+<meta name="description" content="Como montei um fluxo de QA com agentes de IA: skills, scripts, sub-agents e guardrails, e o que aprendi errando">
+<link rel="canonical" href="https://erick.page/textos/ia-em-qa-e-processo/">
+<meta property="og:type" content="article">
+<meta property="og:title" content="IA em QA não é prompt. É processo.">
+<meta property="og:description" content="Como montei um fluxo de QA com agentes de IA: skills, scripts, sub-agents e guardrails, e o que aprendi errando">
+<meta property="og:url" content="https://erick.page/textos/ia-em-qa-e-processo/">
+<meta property="og:image" content="https://erick.page/assets/artigos/og-site-1200x630-pt.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7F4ED">
+<meta name="color-scheme" content="light">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,300;0,400;0,500;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#F7F4ED;--ink:#1C1A17;--muted:#5F5A51;--rule:#D6CFBF;--red:#B3261E;--serif:"Spectral",Georgia,"Times New Roman",serif}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:1.1875rem;line-height:1.65}
+a{color:var(--ink);text-decoration-color:var(--red);text-underline-offset:.18em}
+a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.top,.art,.foot{max-width:42rem;margin:0 auto;padding:0 20px}
+.top{display:flex;justify-content:space-between;gap:16px;padding-top:28px;font-size:1rem}
+.top a{text-decoration:none}
+.top .lang{font-style:italic;color:var(--muted)}
+.art header{margin:56px 0 36px;padding-bottom:28px;border-bottom:1px solid var(--ink)}
+h1{font-weight:300;font-size:clamp(2.25rem,6vw,3.5rem);line-height:1.08;letter-spacing:-.02em;margin:0}
+.sub{font-style:italic;color:var(--muted);font-size:1.25rem;line-height:1.45;margin:18px 0 0}
+.meta{color:var(--muted);font-size:1rem;margin:18px 0 0}
+h2{font-weight:400;font-size:1.5rem;line-height:1.3;margin:2.2em 0 .5em}
+p,ul,ol{margin:0 0 1em}
+ul,ol{padding-left:1.25em}
+li{margin:.35em 0}
+li::marker{color:var(--muted)}
+strong{font-weight:500}
+.fig{margin:2em -20px;max-width:none}
+.fig img{display:block;width:100%;height:auto}
+@media (min-width:900px){.fig{margin:2.4em -8rem}}
+.foot{border-top:1px solid var(--rule);margin-top:56px;padding-top:18px;padding-bottom:48px;font-size:1rem;color:var(--muted);display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<nav class="top" aria-label="Site"><a href="../index.html">Erick Ribeiro</a><a class="lang" href="../en/ai-in-qa-is-a-process.html">Read in English</a></nav>
+<main class="art">
+<article>
+<header>
+<h1>IA em QA não é prompt. É processo.</h1>
+<p class="sub">Como montei um fluxo de QA com agentes de IA: skills, scripts, sub-agents e guardrails, e o que aprendi errando</p>
+<p class="meta"><time datetime="2026-12-09">9 de dezembro de 2026</time></p>
+</header>
+<p>Todo QA que eu conheço está usando IA. Quase nenhum mostra como.</p>
+<p>Saí há pouco de uma conversa com outros QAs com essa sensação. O uso de IA está sendo incentivado, todo mundo comenta que usa cada vez mais, mas ninguém abre o processo: que instruções dá ao agente, o que deixa ele fazer sozinho, onde põe trava.</p>
+<p>E é no processo que está a diferença. Colar um requisito no chat e pedir casos de teste funciona na primeira vez. Na quinta, o resultado é outro. Na décima, o modelo inventa um endpoint que não existe.</p>
+<p>Então resolvi abrir o meu.</p>
+<p>Passei este último ano montando um fluxo de QA com agentes de IA, rodando no dia a dia de um time de produto. A lição mais importante foi simples: o que mais mudou no meu resultado não foi qual modelo eu usava, e sim a estrutura em volta dele.</p>
+<p>Quem trabalha com agentes chama essa estrutura de <em>harness</em>: tudo o que envolve o modelo e decide o que ele pode ler, fazer e entregar. Vou mostrar como montei a minha, de um jeito que dá para reproduzir com qualquer ferramenta e em qualquer contexto.</p>
+<figure class="fig"><picture><source media="(max-width: 700px)" srcset="../assets/artigos/diagrama-harness-celular-pt.png"><img src="../assets/artigos/diagrama-harness-pt.png" alt="Esboço a lápis do harness: uma skill orquestradora conduz seis etapas (lê a tarefa, prepara, planeja, revisão por outro agente, executa, fecha); toda escrita passa por uma porta com trava antes de o script chamar a API" width="1600" loading="lazy"></picture></figure>
+<h2>1. O erro comum: prompt solto, resultado instável</h2>
+<p>Prompt solto tem três problemas que todo QA reconhece:</p>
+<ul>
+<li><strong>Não é repetível.</strong> O mesmo pedido gera saídas diferentes. Isso, num teste, a gente chamaria de flaky.</li>
+<li><strong>Não tem critério de pronto.</strong> O modelo para quando acha que terminou, e não quando o processo terminou.</li>
+<li><strong>Não tem trava.</strong> Se ele tem acesso de escrita, pode escrever o que não devia.</li>
+</ul>
+<p>A saída é a mesma que a gente usa para estabilizar uma suíte flaky: tirar o que varia sem necessidade. Na suíte, isso é massa fixa, mock e espera pelo elemento certo. No agente, é regra escrita, script e template. A criatividade do modelo fica só onde ela ajuda: decidir o que testar.</p>
+<h2>2. A arquitetura: um orquestrador, skills por etapa e scripts para integrar</h2>
+<p>O desenho que funciona para mim tem três camadas:</p>
+<ul>
+<li><strong>Uma skill orquestradora,</strong> que conhece o ciclo inteiro do card: ler a task, levantar o contexto, planejar, preparar o ambiente, executar, registrar a evidência e abrir defeito. Ela não faz tudo. Ela chama a etapa certa na hora certa.</li>
+<li><strong>Skills especializadas por etapa.</strong> Cada uma tem instrução própria: o que fazer, o que nunca fazer, quando parar e perguntar. A skill de ambiente sabe subir só os serviços que a task precisa. A de gestor de testes sabe registrar cada caso. A de mocks sabe alterar um stub para simular os casos que não dá para reproduzir de outro jeito, como um timeout do gateway de pagamento.</li>
+<li><strong>Scripts para falar com as outras ferramentas.</strong> São eles que criam o card no Jira, avisam no Slack, registram o resultado na ferramenta de gestão de testes e chamam as APIs do sistema para montar massa ou conferir um estado. Ficam em Shell e Python, fora da conversa.</li>
+</ul>
+<p>Tem ainda uma peça de que gosto muito: <strong>um sub-agent revisor.</strong> Depois que o plano de teste fica pronto, outro agente recebe só o card e o plano, sem o histórico da conversa, e procura buracos. Ele não vê o raciocínio que gerou o plano, então não herda os mesmos pontos cegos. É revisão por pares, só que barata.</p>
+<h2>3. Skill, MCP ou script: quando usar cada um</h2>
+<p>A regra que adotei:</p>
+<ul>
+<li><strong>Conversa (skill) para decidir.</strong> O que testar, que risco priorizar, se um comportamento é bug ou regra de negócio.</li>
+<li><strong>Script para executar.</strong> Criar card, comentar, anexar evidência, mudar status. É chamada de API com payload fixo: o script gasta quase nenhum token e faz igual toda vez. Deixar o modelo montar essa chamada gasta muito mais e, de vez em quando, erra um campo.</li>
+<li><strong>MCP para explorar, e só quando não tem script.</strong> Buscar cards parecidos, ler uma thread, abrir uma página da documentação: a pergunta muda a cada vez. Se vira rotina, passa a ser script.</li>
+</ul>
+<h2>4. Guardrails: o agente pergunta antes de escrever</h2>
+<p>Essa é a parte que mais me tranquilizou para usar o agente no trabalho de verdade:</p>
+<ul>
+<li><strong>Toda escrita externa passa por confirmação.</strong> O agente mostra o que vai criar, comentar ou mover, e só executa depois do meu ok.</li>
+<li><strong>Ação destrutiva não existe.</strong> O fluxo não exclui card, caso de teste, evidência nem comentário. Se for preciso apagar algo, quem apaga é uma pessoa.</li>
+<li><strong>Segredo não entra no chat.</strong> Credencial fica em arquivo local, lida pelo script, e nunca é colada na conversa.</li>
+<li><strong>Hooks seguram o que a instrução sozinha não segura.</strong> Instrução em texto o modelo pode esquecer. Um hook roda antes da ação e bloqueia, por exemplo, uma mensagem que sairia com assinatura automática de ferramenta.</li>
+</ul>
+<p>Regra em texto orienta. Hook garante.</p>
+<h2>5. Templates de entrega</h2>
+<p>Bug report, plano de teste e comentário de PR seguem modelos fixos. O bug traz passos, resultado esperado, resultado obtido e evidência. A causa provável no código só entra depois de reproduzir. Quem recebe sabe onde olhar, e quem revisa o trabalho do agente compara com um padrão, e não com a sorte do dia.</p>
+<h2>6. Medindo o efeito</h2>
+<p>Tudo o que o agente cria leva uma marca de origem. Isso permite separar o que veio do fluxo com IA do resto e comparar antes e depois.</p>
+<p>O que observei:</p>
+<ul>
+<li><strong>a task fica menos tempo parada em QA;</strong></li>
+<li><strong>acho mais defeitos por hora de teste,</strong> porque o tempo que ia para o operacional (montar ambiente, registrar, anexar) foi para o que importa, que é investigar.</li>
+</ul>
+<p>Não vou colocar número aqui, porque cada time mede de um jeito. A recomendação é: marque a origem desde o primeiro dia. Sem isso, você só vai ter impressão, não resultado.</p>
+<h2>7. O que não funcionou</h2>
+<ul>
+<li><strong>Regras que se contradiziam.</strong> Duas skills com instruções diferentes para a mesma situação geram um agente indeciso. Hoje cada assunto tem um dono: uma skill só cuida do Jira, uma só da ferramenta de gestão de testes, uma só do ambiente local. As outras delegam para ela.</li>
+<li><strong>Instrução longa demais.</strong> Arquivo enorme é lido pela metade. Funcionou melhor separar o que vale sempre do que só vale em certa etapa, e carregar o segundo só quando a etapa chega.</li>
+<li><strong>Confiar na instrução para o que exigia trava.</strong> Toda vez que algo saiu errado "mesmo estando escrito", a correção virou hook ou script.</li>
+<li><strong>Querer que o agente decidisse tudo.</strong> Os melhores resultados vieram quando ele decide pouco e executa bem.</li>
+</ul>
+<h2>8. Para começar amanhã</h2>
+<ol>
+<li>Escolha <strong>uma</strong> etapa repetitiva do seu fluxo, como registrar evidência.</li>
+<li>Escreva a skill dela: o que fazer, o que nunca fazer, quando perguntar.</li>
+<li>Transforme a parte de API em script.</li>
+<li>Ponha confirmação antes de qualquer escrita.</li>
+<li>Marque a origem do que for criado e meça por um mês.</li>
+</ol>
+<p>IA boa em QA é processo bom com um motor rápido. O motor muda a cada trimestre; o processo é o que fica com você.</p>
+<p>Como vocês estão estruturando o uso de IA nos testes? Quero trocar ideia sobre isso.</p>
+</article>
+</main>
+<footer class="foot"><a href="../index.html">Voltar ao início</a><span>Erick Ribeiro</span></footer>
+</body>
+</html>

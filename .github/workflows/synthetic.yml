@@ -1,0 +1,49 @@
+name: Synthetic monitoring
+
+# Checks the live site every six hours and right after each deploy to main.
+# It stays off until the site is live: set the repository variable SITE_LIVE to "true".
+on:
+  schedule:
+    - cron: '17 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  production:
+    name: erick.page in production
+    if: ${{ vars.SITE_LIVE == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      # Give Cloudflare Pages time to finish the deploy triggered by the same push.
+      - name: Wait for the deploy
+        if: ${{ github.event_name == 'push' }}
+        run: sleep 120
+
+      - name: Synthetic tests
+        run: npm run test:synthetic
+        env:
+          SITE_URL: https://erick.page
+
+      - name: Upload report
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-report
+          path: playwright-report-synthetic/
+          retention-days: 14

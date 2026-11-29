@@ -1,0 +1,12 @@
+node_modules/
+dist/
+test-results/
+playwright-report/
+playwright-report-synthetic/
+blob-report/
+.DS_Store
+.wrangler/
+.env
+
+# checklist pessoal de publicação
+PUBLICAR.md

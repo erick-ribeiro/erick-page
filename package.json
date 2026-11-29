@@ -1,0 +1,26 @@
+{
+  "name": "erick-page",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Personal site of Erick Ribeiro, in Portuguese, English and Spanish.",
+  "license": "SEE LICENSE IN README.md",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "serve": "node scripts/serve.mjs",
+    "test": "npm run build && npm run test:unit && npm run test:html && npm run test:e2e",
+    "test:unit": "node --test \"tests/unit/*.test.mjs\"",
+    "test:html": "html-validate \"dist/**/*.html\"",
+    "test:e2e": "playwright test",
+    "test:synthetic": "playwright test --config=playwright.synthetic.config.ts",
+    "report": "playwright show-report"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.60.0",
+    "html-validate": "11.20.1"
+  }
+}
