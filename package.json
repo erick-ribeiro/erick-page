@@ -16,11 +16,13 @@
     "test:html": "html-validate \"dist/**/*.html\"",
     "test:e2e": "playwright test",
     "test:synthetic": "playwright test --config=playwright.synthetic.config.ts",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "deploy": "npm run build && node scripts/sync-r2.mjs && wrangler deploy"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.60.0",
-    "html-validate": "11.20.1"
+    "html-validate": "11.20.1",
+    "wrangler": "^4.166.0"
   }
 }
