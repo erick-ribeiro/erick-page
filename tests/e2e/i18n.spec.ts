@@ -29,7 +29,11 @@ for (const lang of ['en', 'es'] as const) {
   test(`${lang}: the article is fully translated`, { tag: '@once' }, async ({ page }) => {
     await openAt(page, LANGS[lang].article);
     const pt = fs.readFileSync(new URL('../../src/articles/pt.html', import.meta.url), 'utf8');
-    const sentences = [...pt.matchAll(/<(p|h2|li)>([\s\S]*?)<\/\1>/g)].map((m) => plain(m[2])).filter((s) => s.length >= 25);
+    // Bibliographic entries keep original titles and authors in every language.
+    const sentences = [...pt.matchAll(/<(p|h2|li)>([\s\S]*?)<\/\1>/g)]
+      .filter((m) => !/<a\s[^>]*href="https:\/\//.test(m[2]))
+      .map((m) => plain(m[2]))
+      .filter((s) => s.length >= 25);
     const visible = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
     expect(sentences.length).toBeGreaterThan(20);
     expect(sentences.filter((s) => visible.includes(s))).toEqual([]);
