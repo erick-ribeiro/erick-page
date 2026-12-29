@@ -150,6 +150,7 @@ ${ICONS}
 // ---------- assets ----------
 fs.cpSync(path.join(SRC, 'assets/articles'), path.join(DIST, 'assets/articles'), { recursive: true });
 fs.cpSync(path.join(SRC, 'assets/og'), path.join(DIST, 'assets/og'), { recursive: true });
+fs.cpSync(path.join(SRC, 'assets/sketches'), path.join(DIST, 'assets/sketches'), { recursive: true });
 fs.mkdirSync(path.join(DIST, 'assets/retrato'), { recursive: true });
 for (const file of ['erick-retrato.png', 'erick-retrato.webp', 'erick-retrato-2x.png', 'erick-retrato-2x.webp']) {
   fs.copyFileSync(path.join(SRC, 'assets/retrato', file), path.join(DIST, 'assets/retrato', file));
