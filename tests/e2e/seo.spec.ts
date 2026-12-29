@@ -50,7 +50,7 @@ for (const { lang, kind, path } of PAGES) {
     expect(og['og:title']?.length).toBeGreaterThan(10);
     expect(og['og:description']?.length).toBeGreaterThan(30);
     expect(og['twitter:card']).toBe('summary_large_image');
-    expect(og['og:image']).toMatch(new RegExp(`^${SITE}/assets/og/.+-${lang}\\.png$`));
+    expect(og['og:image']).toMatch(new RegExp(`^${SITE}/assets/og/.+-${lang}\\.[0-9a-f]{8}\\.png$`));
     const image = await get(request, local(og['og:image']!));
     expect(pngSize(await image.body())).toEqual({ width: 1200, height: 630 });
   });
@@ -74,8 +74,14 @@ test('sitemap lists the six pages, each with its alternates, and robots.txt poin
   for (const loc of locs) await get(request, loc);
 });
 
-test('favicon and touch icon are served', { tag: '@once' }, async ({ request }) => {
+test('favicon and touch icon are served', { tag: '@once' }, async ({ page, request }) => {
   await get(request, '/favicon.ico');
   expect(pngSize(await (await get(request, '/apple-touch-icon.png')).body())).toEqual({ width: 180, height: 180 });
-  expect(pngSize(await (await get(request, '/assets/icons/favicon-32.png')).body())).toEqual({ width: 32, height: 32 });
+  await openAt(page, '/en/');
+  const icon32 = await page.locator('link[rel="icon"][sizes="32x32"]').getAttribute('href');
+  expect(icon32).toMatch(/^\/assets\/icons\/favicon-32\.[0-9a-f]{8}\.png$/);
+  expect(pngSize(await (await get(request, icon32!)).body())).toEqual({ width: 32, height: 32 });
+  const hashedTouch = await page.locator('link[rel="apple-touch-icon"]').getAttribute('href');
+  expect(hashedTouch).toMatch(/^\/apple-touch-icon\.[0-9a-f]{8}\.png$/);
+  expect(pngSize(await (await get(request, hashedTouch!)).body())).toEqual({ width: 180, height: 180 });
 });

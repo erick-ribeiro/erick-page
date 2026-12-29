@@ -61,6 +61,13 @@ http
       : staticResponse(url.pathname);
     const headers = Object.fromEntries(response.headers);
     for (const rule of headerRules) if (rule.pattern.test(url.pathname)) for (const [k, v] of rule.headers) headers[k] = v;
+    if (PAGES_MODE) {
+      const key = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
+      const file = key.endsWith('/') ? `${key}index.html` : key;
+      if (file.endsWith('.html')) headers['Cache-Control'] = 'no-cache';
+      else if (/\.[0-9a-f]{8}\.[a-z0-9]+$/i.test(file)) headers['Cache-Control'] = 'public, max-age=31536000, immutable';
+      else if (file.startsWith('assets/')) headers['Cache-Control'] = 'no-cache';
+    }
     res.writeHead(response.status, headers);
     res.end(Buffer.from(await response.arrayBuffer()));
   })

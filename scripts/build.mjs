@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { SITE, LAUNCH, LANGS, NEUTRAL, DEFAULT_LANG } from '../src/site.config.mjs';
 import { pickFromNavigator } from '../src/lang.mjs';
 import { extract, render, coverage } from './i18n.mjs';
+import { rewriteDistHtml, walkFiles, writeHashedCopy } from './fingerprint.mjs';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = path.join(ROOT, 'src');
@@ -148,17 +149,30 @@ ${ICONS}
 }
 
 // ---------- assets ----------
-fs.cpSync(path.join(SRC, 'assets/articles'), path.join(DIST, 'assets/articles'), { recursive: true });
-fs.cpSync(path.join(SRC, 'assets/og'), path.join(DIST, 'assets/og'), { recursive: true });
-fs.cpSync(path.join(SRC, 'assets/sketches'), path.join(DIST, 'assets/sketches'), { recursive: true });
-fs.mkdirSync(path.join(DIST, 'assets/retrato'), { recursive: true });
-for (const file of ['erick-retrato.png', 'erick-retrato.webp', 'erick-retrato-2x.png', 'erick-retrato-2x.webp', 'erick-retrato-72.png', 'erick-retrato-72.webp', 'erick-retrato-144.png', 'erick-retrato-144.webp']) {
-  fs.copyFileSync(path.join(SRC, 'assets/retrato', file), path.join(DIST, 'assets/retrato', file));
+// Source files keep stable names. Dist gets a content hash in the filename so a changed
+// image is a new URL: browsers that cached the old bytes for a week cannot reuse them.
+const fingerprints = {};
+function publish(srcPath, destDir, destFileName, publicUrl) {
+  const hashed = writeHashedCopy(srcPath, destDir, destFileName);
+  const hashedUrl = publicUrl.replace(/[^/]+$/, hashed);
+  fingerprints[publicUrl] = hashedUrl;
+  return hashed;
 }
-fs.mkdirSync(path.join(DIST, 'assets/icons'), { recursive: true });
-fs.copyFileSync(path.join(SRC, 'assets/icons/favicon-32.png'), path.join(DIST, 'assets/icons/favicon-32.png'));
-fs.copyFileSync(path.join(SRC, 'assets/icons/favicon.ico'), path.join(DIST, 'favicon.ico'));
-fs.copyFileSync(path.join(SRC, 'assets/icons/apple-touch-icon.png'), path.join(DIST, 'apple-touch-icon.png'));
+
+for (const rel of walkFiles(path.join(SRC, 'assets'))) {
+  const srcPath = path.join(SRC, 'assets', rel);
+  if (rel === 'icons/favicon.ico') {
+    fs.copyFileSync(srcPath, path.join(DIST, 'favicon.ico'));
+    publish(srcPath, DIST, 'favicon.ico', '/favicon.ico');
+    continue;
+  }
+  if (rel === 'icons/apple-touch-icon.png') {
+    fs.copyFileSync(srcPath, path.join(DIST, 'apple-touch-icon.png'));
+    publish(srcPath, DIST, 'apple-touch-icon.png', '/apple-touch-icon.png');
+    continue;
+  }
+  publish(srcPath, path.join(DIST, 'assets', path.dirname(rel)), path.basename(rel), `/assets/${rel}`);
+}
 
 // ---------- robots, sitemap, 404, headers ----------
 write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
@@ -203,10 +217,13 @@ write(
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+  Cache-Control: no-cache
 
 /assets/*
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=31536000, immutable
 `,
 );
+
+rewriteDistHtml(DIST, fingerprints);
 
 console.log(`built ${path.relative(ROOT, DIST)}/ · ${KEYS.length} languages · launch ${LAUNCH}`);
