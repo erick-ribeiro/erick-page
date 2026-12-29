@@ -157,7 +157,6 @@
   "html:p:Regressão com TestComplete e Jenkins, e SQL para validar os&nbsp;dados.": "Regression with TestComplete and Jenkins, and SQL to validate the&nbsp;data.",
   "html:p:No CI, uso GitHub Actions e Bitbucket Pipelines. O detalhe de cada experiência está no <a href=\"https://www.linkedin.com/in/erickgribeiro/\" target=\"_blank\" rel=\"noopener\">LinkedIn</a>.": "For CI, I use GitHub Actions and Bitbucket Pipelines. The details of each job are on <a href=\"https://www.linkedin.com/in/erickgribeiro/\" target=\"_blank\" rel=\"noopener\">LinkedIn</a>.",
   "html:h2:Textos, palestras e treinamentos": "Writing, talks and training",
-  "html:p:Cada item vira um texto aqui. O link entra no dia em que ele for&nbsp;publicado.": "Each item gets its own post here. The link goes in the day it’s&nbsp;published.",
   "html:h3:<a href=\"textos/ia-em-qa-e-processo.html\">IA em QA não é prompt. É processo.</a>": "<a href=\"textos/ia-em-qa-e-processo.html\">AI in QA isn’t a prompt. It’s a process.</a>",
   "html:p:O fluxo do começo desta página por extenso, com o que não funcionou e um jeito de começar por uma etapa só do seu&nbsp;fluxo.": "The workflow from the top of this page in full, with what didn’t work and a way to start with just one step of your&nbsp;workflow.",
   "html:p:Artigo": "Article",
