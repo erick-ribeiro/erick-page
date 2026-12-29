@@ -17,8 +17,21 @@ test('figures keep a picture source for the 640 px swap, pointing at files that 
       expect(url.length).toBeGreaterThan(0);
       const res = await request.get(url.split(/\s+/)[0]);
       expect(res.status(), url).toBe(200);
+      expect(url).toContain('-celular.');
     }
   }
+});
+
+test('narrow screens load the vertical figures, wide screens keep the horizontal ones', { tag: '@once' }, async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await openAt(page, LANGS.pt.home);
+  await expect.poll(async () => page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('harness-esteira-celular');
+  await expect.poll(async () => page.locator('#playwright figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('arquitetura-pilha-celular');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.reload();
+  await expect.poll(async () => page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('harness-esteira.webp');
+  await expect.poll(async () => page.locator('#playwright figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('arquitetura-pilha.webp');
+  expect(await page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).not.toContain('celular');
 });
 
 for (const lang of ['pt', 'en', 'es'] as const) {
@@ -30,7 +43,8 @@ for (const lang of ['pt', 'en', 'es'] as const) {
     const dialog = page.locator('dialog.lupa');
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveJSProperty('open', true);
-    await expect(dialog.locator('img')).toHaveAttribute('src', /harness-esteira/);
+    const narrow = (page.viewportSize()?.width ?? 1280) <= 640;
+    await expect(dialog.locator('img')).toHaveAttribute('src', narrow ? /harness-esteira-celular/ : /harness-esteira\.(webp|png)/);
     await expect(dialog.locator('.lupa-fechar')).toBeFocused();
     const view = page.viewportSize()!;
     const box = await dialog.locator('img').boundingBox();

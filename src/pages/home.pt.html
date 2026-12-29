@@ -575,6 +575,11 @@ dialog.lupa[open]{display:flex;flex-direction:column}
   .hero-min .eu{max-width:104px;width:104px}
   .nm{font-size:min(calc(100cqi / 6.35), 48px)}
 }
+/* no celular a figura troca para a versão em pé; a proporção reservada acompanha, sem salto */
+@media (max-width:640px){
+  #harness figure.ciclo img{aspect-ratio:720 / 1280}
+  #playwright figure.pilha img{aspect-ratio:864 / 1152}
+}
 </style>
 </head>
 <body>
@@ -642,8 +647,8 @@ dialog.lupa[open]{display:flex;flex-direction:column}
         <figure class="sk ciclo fxa">
           <a class="ampliar" href="/assets/sketches/harness-esteira.png" data-lupa aria-label="Esboço a lápis da esteira do harness de IA para QA: o card da tarefa, o ambiente, o plano de teste com o revisor, três trilhas (manual, automação E2E + API e agêntica) que voltam a se juntar, as evidências, um hook com o ok da pessoa e a gestão de testes.">
             <picture>
-              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
-              <source media="(max-width: 640px)" srcset="/assets/sketches/harness-esteira.png">
+              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/harness-esteira-celular.webp">
+              <source media="(max-width: 640px)" srcset="/assets/sketches/harness-esteira-celular.png">
               <source type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
               <img src="/assets/sketches/harness-esteira.png" alt="" width="1280" height="520">
             </picture>
@@ -709,8 +714,8 @@ dialog.lupa[open]{display:flex;flex-direction:column}
         <figure class="sk pilha">
           <a class="ampliar" href="/assets/sketches/arquitetura-pilha.png" data-lupa aria-label="Esboço a lápis da pilha de automação de testes: Selenium, Cypress e Playwright no topo, como o framework que muda; embaixo, a base fixa com login numa fixture, Page Object por papel e nome, massa por API e specs orientados a dados.">
             <picture>
-              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
-              <source media="(max-width: 640px)" srcset="/assets/sketches/arquitetura-pilha.png">
+              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/arquitetura-pilha-celular.webp">
+              <source media="(max-width: 640px)" srcset="/assets/sketches/arquitetura-pilha-celular.png">
               <source type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
               <img src="/assets/sketches/arquitetura-pilha.png" alt="" width="950" height="510">
             </picture>
