@@ -8,9 +8,16 @@ for (const { path } of [...PAGES, { path: '/404.html' }]) {
     await openAt(page, path);
     const refs = await page.evaluate(() => {
       const out: string[] = [];
-      document.querySelectorAll<HTMLElement>('a[href], link[href], img[src], source[srcset]').forEach((el) => {
-        const value = el.getAttribute('href') ?? el.getAttribute('src') ?? el.getAttribute('srcset') ?? '';
-        out.push(value);
+      document.querySelectorAll<HTMLElement>('a[href], link[href], img[src], img[srcset], source[srcset]').forEach((el) => {
+        const srcset = el.getAttribute('srcset');
+        if (srcset) {
+          for (const part of srcset.split(',')) {
+            const url = part.trim().split(/\s+/)[0];
+            if (url) out.push(url);
+          }
+        }
+        const value = el.getAttribute('href') ?? el.getAttribute('src') ?? '';
+        if (value) out.push(value);
       });
       return out;
     });

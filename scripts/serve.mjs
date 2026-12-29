@@ -17,6 +17,9 @@ const PORT = Number(args.find((a) => /^\d+$/.test(a)) || process.env.PORT || 417
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
   '.ico': 'image/x-icon',
   '.xml': 'application/xml; charset=utf-8',
   '.txt': 'text/plain; charset=utf-8',
