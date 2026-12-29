@@ -509,6 +509,62 @@ details.ler>p{margin-top:.85em}
 @media print{
   details.ler>summary{display:none}
 }
+
+/* figuras ampliáveis: o link abre o arquivo; com JS, a mesma figura entra no diálogo */
+a.ampliar{display:block;color:inherit;text-decoration:none;cursor:zoom-in}
+a.ampliar:focus-visible{outline-offset:4px}
+.dica{margin-top:8px;font-style:italic;font-size:1rem;line-height:1.4;color:var(--muted)}
+dialog.lupa{
+  border:0;padding:0;margin:0;max-width:100vw;max-height:100dvh;width:100vw;height:100dvh;
+  background:var(--paper);color:var(--ink);
+}
+dialog.lupa::backdrop{background:color-mix(in srgb, var(--ink) 72%, transparent)}
+dialog.lupa[open]{display:flex;flex-direction:column}
+.lupa-barra{display:flex;justify-content:flex-end;align-items:center;padding:8px 12px;border-bottom:1px solid var(--rule);flex:none}
+.lupa-fechar{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:44px;min-width:44px;padding:8px 12px;
+  border:0;background:transparent;color:var(--ink);cursor:pointer;
+  font:italic 1.0625rem/1.2 var(--serif);
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;
+}
+.lupa-palco{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px;touch-action:pan-x pan-y pinch-zoom}
+.lupa-palco img{display:block;width:auto;max-width:none;height:auto;margin:0}
+@media (max-width:759px){
+  .lupa-palco{display:block}
+  .lupa-palco img{width:240%}
+}
+@media (min-width:760px){
+  .dica{display:none}
+  .lupa-palco{display:flex;align-items:center;justify-content:center}
+  .lupa-palco img{max-width:100%;max-height:calc(100dvh - 88px);width:auto}
+}
+@media print{
+  dialog.lupa,.dica{display:none!important}
+}
+
+/* celular 360–430: retrato menor e alinhado ao nome, título em escala de leitura,
+   texto um pouco maior, seções com respiro e alvos de toque de 44 px */
+@media (max-width:759px){
+  :root{--pad:20px;--fs:1.1875rem}
+  .hero-min .hero-a{padding-top:24px;padding-bottom:28px}
+  .hero-min .eu{order:-1;max-width:112px;width:112px;margin:0 0 16px;align-self:flex-start}
+  .nm{font-size:min(calc(100cqi / 6.15), 52px);line-height:.96;letter-spacing:-.03em}
+  .pos{font-size:clamp(18px, 4.8vw, 21px);margin-top:.4em;max-width:16em}
+  .hero-min .go{margin-top:8px}
+  .hero-min .go a{
+    display:inline-flex;align-items:center;min-height:44px;padding:8px 0;
+  }
+  .resumo{font-size:1.125rem;line-height:1.55}
+  .sec{padding:36px 0 48px}
+  .sec>h2,.sec>.lbl{margin-bottom:14px;font-size:1.375rem}
+  details.ler>summary{min-height:44px;min-width:44px;padding:10px 4px 10px 0;font-size:1.0625rem}
+  .ciclo .sk,.pilha.sk,.sk.ciclo,.sk.pilha{max-width:none}
+}
+@media (max-width:430px){
+  .hero-min .eu{max-width:104px;width:104px}
+  .nm{font-size:min(calc(100cqi / 6.35), 48px)}
+}
 </style>
 </head>
 <body>
@@ -556,8 +612,8 @@ details.ler>p{margin-top:.85em}
       <h1 id="hero-t"><span class="nm"><span>Erick</span> <span>Ribeiro</span></span><span class="sr">, </span><span class="pos">Engenheiro de software, com IA aplicada a&nbsp;QA</span></h1>
       <figure class="sk eu" role="img" aria-label="Autorretrato a lápis, no mesmo traço dos outros esboços da página.">
         <picture>
-          <source type="image/webp" srcset="/assets/retrato/erick-retrato.webp 300w, /assets/retrato/erick-retrato-2x.webp 600w" sizes="(max-width: 759px) 190px, 300px">
-          <img src="/assets/retrato/erick-retrato.png" srcset="/assets/retrato/erick-retrato.png 300w, /assets/retrato/erick-retrato-2x.png 600w" sizes="(max-width: 759px) 190px, 300px" alt="" width="300" height="360">
+          <source type="image/webp" srcset="/assets/retrato/erick-retrato.webp 300w, /assets/retrato/erick-retrato-2x.webp 600w" sizes="(max-width: 430px) 104px, (max-width: 759px) 112px, 300px">
+          <img src="/assets/retrato/erick-retrato.png" srcset="/assets/retrato/erick-retrato.png 300w, /assets/retrato/erick-retrato-2x.png 600w" sizes="(max-width: 430px) 104px, (max-width: 759px) 112px, 300px" alt="" width="300" height="360">
         </picture>
       </figure>
       <div class="acoes">
@@ -573,11 +629,16 @@ details.ler>p{margin-top:.85em}
         <div class="tx">
           <p class="resumo">Com o harness de IA, as tarefas ficam menos tempo paradas em QA e eu acho mais defeitos por hora de teste. Um segundo agente revisa o plano de teste, e hooks impedem que o agente grave qualquer coisa sem o meu ok.</p>
         </div>
-        <figure class="sk ciclo fxa" role="img" aria-label="Esboço a lápis da esteira do harness de IA para QA: o card da tarefa, o ambiente, o plano de teste com o revisor, três trilhas (manual, automação E2E + API e agêntica) que voltam a se juntar, as evidências, um hook com o ok da pessoa e a gestão de testes.">
-          <picture>
-            <source type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
-            <img src="/assets/sketches/harness-esteira.png" alt="" width="1280" height="520">
-          </picture>
+        <figure class="sk ciclo fxa">
+          <a class="ampliar" href="/assets/sketches/harness-esteira.png" data-lupa aria-label="Esboço a lápis da esteira do harness de IA para QA: o card da tarefa, o ambiente, o plano de teste com o revisor, três trilhas (manual, automação E2E + API e agêntica) que voltam a se juntar, as evidências, um hook com o ok da pessoa e a gestão de testes.">
+            <picture>
+              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
+              <source media="(max-width: 640px)" srcset="/assets/sketches/harness-esteira.png">
+              <source type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
+              <img src="/assets/sketches/harness-esteira.png" alt="" width="1280" height="520">
+            </picture>
+          </a>
+          <figcaption class="dica">Toque para ampliar</figcaption>
         </figure>
       </div>
       <div class="it cont">
@@ -635,11 +696,16 @@ details.ler>p{margin-top:.85em}
           <p>Em 2025 apresentei ao chapter de QA da Atlas como organizar um projeto grande de automação, numa releitura de um artigo do Filip Hric adaptada ao Playwright. São três critérios. O primeiro é a legibilidade: título que diz o que o teste prova e mensagem no expect. O segundo é a velocidade: preparar o estado por API ou banco e esperar pela resposta da rede, não por tempo fixo. O terceiro é o custo humano: nem tudo vale automatizar, e quanto mais frágil o teste, mais caro fica&nbsp;mantê-lo.</p>
           </details>
         </div>
-        <figure class="sk pilha" role="img" aria-label="Esboço a lápis da pilha de automação de testes: Selenium, Cypress e Playwright no topo, como o framework que muda; embaixo, a base fixa com login numa fixture, Page Object por papel e nome, massa por API e specs orientados a dados.">
-          <picture>
-            <source type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
-            <img src="/assets/sketches/arquitetura-pilha.png" alt="" width="950" height="510">
-          </picture>
+        <figure class="sk pilha">
+          <a class="ampliar" href="/assets/sketches/arquitetura-pilha.png" data-lupa aria-label="Esboço a lápis da pilha de automação de testes: Selenium, Cypress e Playwright no topo, como o framework que muda; embaixo, a base fixa com login numa fixture, Page Object por papel e nome, massa por API e specs orientados a dados.">
+            <picture>
+              <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
+              <source media="(max-width: 640px)" srcset="/assets/sketches/arquitetura-pilha.png">
+              <source type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
+              <img src="/assets/sketches/arquitetura-pilha.png" alt="" width="950" height="510">
+            </picture>
+          </a>
+          <figcaption class="dica">Toque para ampliar</figcaption>
         </figure>
       </div>
     </div>
@@ -715,6 +781,48 @@ details.ler>p{margin-top:.85em}
   <p>© 2026 Erick Ribeiro</p>
   <p><a href="#topo">voltar ao topo <span aria-hidden="true">↑</span></a></p>
 </footer>
+
+<dialog class="lupa" id="lupa" aria-labelledby="lupa-titulo">
+  <div class="lupa-barra">
+    <p id="lupa-titulo" class="sr">Figura ampliada</p>
+    <button type="button" class="lupa-fechar">Fechar</button>
+  </div>
+  <div class="lupa-palco">
+    <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
+  </div>
+</dialog>
+<script>
+(function(){
+  var d=document.getElementById("lupa");
+  if(!d||typeof d.showModal!=="function")return;
+  var img=d.querySelector("img");
+  var fechar=d.querySelector(".lupa-fechar");
+  var origem=null;
+  function abrir(a){
+    var pic=a.querySelector("img");
+    img.src=pic.currentSrc||pic.src;
+    img.alt=a.getAttribute("aria-label")||"";
+    origem=a;
+    d.showModal();
+    fechar.focus();
+  }
+  document.querySelectorAll("a.ampliar").forEach(function(a){
+    a.addEventListener("click",function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button)return;
+      e.preventDefault();
+      abrir(a);
+    });
+  });
+  fechar.addEventListener("click",function(){d.close()});
+  d.addEventListener("click",function(e){if(e.target===d||e.target.classList.contains("lupa-palco"))d.close()});
+  d.addEventListener("close",function(){
+    if(origem)origem.focus();
+    origem=null;
+    img.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
+    img.alt="";
+  });
+})();
+</script>
 
 </body>
 </html>

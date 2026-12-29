@@ -2,7 +2,7 @@
 import { test, expect } from '@playwright/test';
 import { PAGES, openAt } from './site';
 
-const WIDTHS = [320, 375, 414, 600, 759, 760, 1024, 1079, 1080, 1440, 1920];
+const WIDTHS = [320, 360, 375, 402, 414, 430, 600, 759, 760, 1024, 1079, 1080, 1440, 1920];
 
 for (const { path } of PAGES) {
   test(`${path}: no horizontal scroll at any width`, async ({ page, isMobile }) => {
