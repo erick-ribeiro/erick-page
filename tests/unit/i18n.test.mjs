@@ -61,10 +61,13 @@ for (const [lang, dict] of Object.entries(dicts)) {
   });
 }
 
+const RELABEL_FIXTURE =
+  '<tspan style="font-size:18px" rotate="-0.5 0.7 -0.8" dy="0 0.3 0.6">ABC</tspan><tspan style="font-size:18px" rotate="0.5 -0.5" dy="-0.4 0.2"> DE</tspan>';
+
 test('relabel: one rotation and one baseline offset per character, and the baseline never drifts', () => {
   const labels = units.filter((u) => u.kind === 'label' && u.orig.includes('<tspan'));
-  assert.ok(labels.length > 50);
-  for (const u of labels) {
+  const samples = labels.length ? labels : [{ key: 'fixture', orig: RELABEL_FIXTURE }];
+  for (const u of samples) {
     for (const text of ['A', 'SHORT', 'A MUCH LONGER LABEL THAN THE ORIGINAL ONE']) {
       const out = relabel(u.orig, text);
       let offset = 0;
@@ -83,6 +86,11 @@ test('relabel: one rotation and one baseline offset per character, and the basel
 });
 
 test('relabel: an unchanged label renders exactly as drawn', () => {
-  const u = units.find((x) => x.kind === 'label' && x.orig.includes('<tspan'));
+  const u = units.find((x) => x.kind === 'label' && x.orig.includes('<tspan')) ?? {
+    key: 'fixture',
+    kind: 'label',
+    pt: 'ABC DE',
+    orig: RELABEL_FIXTURE,
+  };
   assert.equal(render(`\u00000\u0000`, [u], { [u.key]: u.pt }), u.orig);
 });

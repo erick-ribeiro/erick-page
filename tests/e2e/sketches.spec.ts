@@ -8,7 +8,7 @@ type Box = { text: string; x: number; y: number; w: number; h: number };
 for (const lang of LANG_KEYS) {
   test(`${lang}: sketch labels do not overlap and stay inside their drawing`, async ({ page }) => {
     await openAt(page, LANGS[lang].home);
-    const sketches = await page.locator('figure svg').evaluateAll((svgs) =>
+    const sketches = await page.locator('figure svg, svg.ecg').evaluateAll((svgs) =>
       svgs
         .filter((svg) => svg.getBoundingClientRect().width > 0 && getComputedStyle(svg).display !== 'none')
         .map((svg) => {
