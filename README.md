@@ -3,7 +3,7 @@
 [![CI](https://github.com/erick-ribeiro/erick-page/actions/workflows/ci.yml/badge.svg)](https://github.com/erick-ribeiro/erick-page/actions/workflows/ci.yml)
 [![Synthetic monitoring](https://github.com/erick-ribeiro/erick-page/actions/workflows/synthetic.yml/badge.svg)](https://github.com/erick-ribeiro/erick-page/actions/workflows/synthetic.yml)
 
-My personal site, in Portuguese, English and Spanish. It is a static site: hand-written HTML, pencil-style SVG sketches, no framework and no external JavaScript; the only scripts are one-line inline ones for the language choice and the article release date. It is hosted on Cloudflare Pages.
+My personal site, in Portuguese, English and Spanish. It is a static site: hand-written HTML, pencil-style SVG sketches, no framework and no external JavaScript; the only scripts are inline ones for the language choice, the article release date and the figure lightbox. It is hosted on Cloudflare Pages.
 
 I work in quality engineering, so the repository is built the way I would want a product repository to be: one source of truth, fast feedback, tests that fail for real reasons, and a synthetic check on production.
 
@@ -75,6 +75,7 @@ The Cloudflare function enforces this on the server. The page enforces it in the
 | Links | Playwright | Every internal link, image and stylesheet resolves; in-page anchors exist; external links are https and safe with `target=_blank`; unknown URLs get a real 404. |
 | Sketches | Playwright | Measures every rendered label in every drawing, per language and device, and fails when a translation collides with another label or leaves the drawing. |
 | Layout | Playwright | No horizontal scroll from 320 px to 1920 px, and the right article diagram for the screen size. |
+| Figures | Playwright | The two home sketches keep a 640 px `<picture>` source, open in an accessible lightbox, and still link to the image when JavaScript is off. |
 | Translation | Playwright | No Portuguese left in the English and Spanish pages: visible text, screen-reader labels and the page head. |
 | Budgets | Playwright | Page weight per page type, no external scripts, cumulative layout shift under 0.1. |
 | Synthetic | Playwright | Production every six hours and after each deploy. Covers language redirects over real HTTP, the launch gate, previews, icons, sitemap, 404, security headers and a real browser render. In CI it also runs against a local emulation of Cloudflare Pages, so the server function is tested over HTTP before it ships. |
