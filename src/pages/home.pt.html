@@ -575,10 +575,72 @@ dialog.lupa[open]{display:flex;flex-direction:column}
   .hero-min .eu{max-width:104px;width:104px}
   .nm{font-size:min(calc(100cqi / 6.35), 48px)}
 }
+#harness figure.ciclo img{aspect-ratio:1280 / 720}
+#playwright figure.pilha img{aspect-ratio:1280 / 720}
 /* no celular a figura troca para a versão em pé; a proporção reservada acompanha, sem salto */
 @media (max-width:640px){
-  #harness figure.ciclo img{aspect-ratio:720 / 1280}
-  #playwright figure.pilha img{aspect-ratio:864 / 1152}
+  #harness figure.ciclo img{aspect-ratio:4 / 5}
+  #playwright figure.pilha img{aspect-ratio:640 / 697}
+}
+
+/* celular: topo compacto, figuras 4:5, legenda e Ler mais na mesma linha */
+@media (max-width:759px){
+  .hero-min .hero-a{
+    display:grid;grid-template-columns:72px minmax(0,1fr);column-gap:16px;
+    padding-top:20px;padding-bottom:20px;align-items:center;
+  }
+  .hero-min .eu{order:0;grid-column:1;grid-row:1;width:72px;max-width:72px;margin:0;align-self:center}
+  .hero-min .eu img{width:72px;height:auto;aspect-ratio:3 / 4}
+  .hero-min h1{grid-column:2;grid-row:1;min-width:0}
+  .hero-min .acoes{grid-column:1 / -1;grid-row:2;margin-top:8px}
+  .nm{font-size:clamp(30px, 8.8vw, 36px);line-height:1.02;letter-spacing:-.028em;white-space:nowrap}
+  .nm span{display:inline}
+  .pos{font-size:17px;line-height:1.3;margin-top:4px;max-width:none}
+  .hero-min .go{margin-top:0}
+  .hero-min .go a{display:inline-block;min-height:44px;padding:8px 0}
+  .resumo{font-size:1.0625rem;line-height:1.5}
+  .sec{padding:26px 0 30px}
+  .sec>h2,.sec>.lbl{font-size:1.3125rem;line-height:1.22;margin-bottom:10px}
+  .it>.ciclo.fxa{margin:18px 0 0}
+  #harness figure.ciclo img,#playwright figure.pilha img{width:100%;height:auto;max-height:70svh;object-fit:contain}
+  #harness figure.ciclo,#playwright figure.pilha{
+    display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:12px;
+  }
+  #harness figure.ciclo>a.ampliar,#playwright figure.pilha>a.ampliar{grid-column:1 / -1}
+  #harness figure.ciclo>figcaption.dica,#playwright figure.pilha>figcaption.dica{
+    grid-column:1;grid-row:2;margin-top:2px;
+  }
+  #harness figure.ciclo>details.ler,#playwright figure.pilha>details.ler{
+    grid-column:2;grid-row:2;margin-top:2px;justify-self:end;width:max-content;
+  }
+  #harness figure.ciclo>details.ler[open],#playwright figure.pilha>details.ler[open]{
+    grid-column:1 / -1;grid-row:3;width:auto;justify-self:stretch;
+  }
+  #harness figure.ciclo>details.ler[open] p,#playwright figure.pilha>details.ler[open] p{max-width:none}
+  #producao .pulse{padding:52px 0 28px}
+  #producao details.ler{margin-top:0}
+  .job+.job{margin-top:26px}
+  .job h3{font-size:1.375rem}
+  .more{margin-top:16px}
+  .arts{margin-top:12px}
+  .arts li{padding:13px 0 12px}
+  .arts h3{font-size:1.25rem}
+  .arts p{margin-top:4px}
+  .fecho{font-size:clamp(38px, 11vw, 46px)}
+  .canais{margin-top:18px;gap:0 26px}
+  .canais a{display:inline-block;min-height:44px;padding:8px 0}
+  .foot{padding:14px 0 28px}
+}
+@media (max-width:430px){
+  .hero-min .eu{width:72px;max-width:72px}
+  .nm{font-size:clamp(30px, 8.8vw, 36px)}
+}
+@media (min-width:760px){
+  #playwright .it{display:flex;flex-direction:column}
+  #playwright figure.pilha{display:flex;flex-direction:column}
+  #playwright figure.pilha>details.ler{order:-1}
+  #playwright figure.pilha>a.ampliar{order:1}
+  #playwright figure.pilha>figcaption.dica{order:2}
 }
 </style>
 </head>
@@ -627,8 +689,10 @@ dialog.lupa[open]{display:flex;flex-direction:column}
       <h1 id="hero-t"><span class="nm"><span>Erick</span> <span>Ribeiro</span></span><span class="sr">, </span><span class="pos">Engenheiro de software, com IA aplicada a&nbsp;QA</span></h1>
       <figure class="sk eu" role="img" aria-label="Autorretrato a lápis, no mesmo traço dos outros esboços da página.">
         <picture>
-          <source type="image/webp" srcset="/assets/retrato/erick-retrato.webp 300w, /assets/retrato/erick-retrato-2x.webp 600w" sizes="(max-width: 430px) 104px, (max-width: 759px) 112px, 300px">
-          <img src="/assets/retrato/erick-retrato.png" srcset="/assets/retrato/erick-retrato.png 300w, /assets/retrato/erick-retrato-2x.png 600w" sizes="(max-width: 430px) 104px, (max-width: 759px) 112px, 300px" alt="" width="300" height="360">
+          <source media="(max-width: 759px)" type="image/webp" srcset="/assets/retrato/erick-retrato-72.webp 72w, /assets/retrato/erick-retrato-144.webp 144w" sizes="72px">
+          <source media="(max-width: 759px)" srcset="/assets/retrato/erick-retrato-72.png 72w, /assets/retrato/erick-retrato-144.png 144w" sizes="72px">
+          <source type="image/webp" srcset="/assets/retrato/erick-retrato.webp 300w, /assets/retrato/erick-retrato-2x.webp 600w" sizes="300px">
+          <img src="/assets/retrato/erick-retrato.png" srcset="/assets/retrato/erick-retrato.png 300w, /assets/retrato/erick-retrato-2x.png 600w" sizes="300px" alt="" width="300" height="400">
         </picture>
       </figure>
       <div class="acoes">
@@ -650,14 +714,9 @@ dialog.lupa[open]{display:flex;flex-direction:column}
               <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/harness-esteira-celular.webp">
               <source media="(max-width: 640px)" srcset="/assets/sketches/harness-esteira-celular.png">
               <source type="image/webp" srcset="/assets/sketches/harness-esteira.webp">
-              <img src="/assets/sketches/harness-esteira.png" alt="" width="1280" height="520">
+              <img src="/assets/sketches/harness-esteira.png" alt="" width="1280" height="720">
             </picture>
           </a>
-          <figcaption class="dica">Toque para ampliar</figcaption>
-        </figure>
-      </div>
-      <div class="it cont">
-        <div class="tx">
           <details class="ler">
             <summary><span class="quando-fechado">Ler mais</span><span class="quando-aberto">Ler menos</span></summary>
           <p>Uma skill orquestradora conhece o ciclo da tarefa de teste e chama a skill especializada quando chega a etapa dela. A de ambiente põe cada serviço na branch do PR e sobe só o que a tarefa precisa, então o que eu testo é o código que vai entrar. A de mocks faz o gateway de pagamento recusar ou demorar, um caso difícil de provocar de verdade. Cada skill tem a regra da própria etapa, inclusive o ponto em que ela para e&nbsp;pergunta.</p>
@@ -666,7 +725,8 @@ dialog.lupa[open]{display:flex;flex-direction:column}
           <p>Tudo o que o agente cria leva uma marca de origem, e com ela comparo o antes e o depois. A tarefa passou a ficar menos tempo parada em QA, e acho mais defeitos por hora de&nbsp;teste.</p>
           <p>No caminho, duas coisas deram errado. Primeiro, duas skills davam ordens diferentes para a mesma situação, e o agente ficava indeciso. Hoje cada assunto tem uma skill dona, e as outras delegam para ela. Depois, a regra escrita nem sempre bastou. Toda vez que algo saiu errado mesmo estando escrito, a correção virou hook ou script. O hook roda antes da ação e a&nbsp;bloqueia.</p>
           </details>
-        </div>
+          <figcaption class="dica">Toque para ampliar</figcaption>
+        </figure>
       </div>
     </div>
   </section>
@@ -704,12 +764,6 @@ dialog.lupa[open]{display:flex;flex-direction:column}
       <div class="it">
         <div class="tx">
           <p class="resumo">Em 2024, propus na Atlas a primeira suíte em Playwright com TypeScript, que virou o padrão, e continuo entre os principais contribuidores. Na Acerto, troquei os specs Cypress copiados para cada credor por um único spec orientado a dados para todos eles.</p>
-          <details class="ler">
-            <summary><span class="quando-fechado">Ler mais</span><span class="quando-aberto">Ler menos</span></summary>
-          <p>Já montei suíte grande em Cypress e em Playwright. O framework muda, mas o que derruba uma suíte grande é sempre o mesmo: o teste que ninguém entende quando falha, o teste lento e o teste que quebra sem o produto ter mudado. Na Atlas, em 2024, propus a primeira suíte em Playwright com TypeScript, quando a automação estava dividida entre Selenium e Cypress. Ela virou o padrão, e sigo entre os principais contribuidores. O login fica numa fixture, então cada teste já começa logado, e o Page Object guarda o elemento como o usuário o enxerga, pelo papel e pelo nome na tela, e não uma lista de seletores em&nbsp;texto.</p>
-          <p>Na Acerto, levei a suíte Cypress de page objects para custom commands, como o Cypress recomenda. Um spec orientado a dados passou a rodar para todos os credores, no lugar de um spec copiado para cada um, com mock parametrizado e login por API. Na pipeline, a suíte rodava em paralelo, separada por tags de smoke, regressão e&nbsp;contrato.</p>
-          <p>Em 2025 apresentei ao chapter de QA da Atlas como organizar um projeto grande de automação, numa releitura de um artigo do Filip Hric adaptada ao Playwright. São três critérios. O primeiro é a legibilidade: título que diz o que o teste prova e mensagem no expect. O segundo é a velocidade: preparar o estado por API ou banco e esperar pela resposta da rede, não por tempo fixo. O terceiro é o custo humano: nem tudo vale automatizar, e quanto mais frágil o teste, mais caro fica&nbsp;mantê-lo.</p>
-          </details>
         </div>
         <figure class="sk pilha">
           <a class="ampliar" href="/assets/sketches/arquitetura-pilha.png" data-lupa aria-label="Esboço a lápis da pilha de automação de testes: Selenium, Cypress e Playwright no topo, como o framework que muda; embaixo, a base fixa com login numa fixture, Page Object por papel e nome, massa por API e specs orientados a dados.">
@@ -717,9 +771,15 @@ dialog.lupa[open]{display:flex;flex-direction:column}
               <source media="(max-width: 640px)" type="image/webp" srcset="/assets/sketches/arquitetura-pilha-celular.webp">
               <source media="(max-width: 640px)" srcset="/assets/sketches/arquitetura-pilha-celular.png">
               <source type="image/webp" srcset="/assets/sketches/arquitetura-pilha.webp">
-              <img src="/assets/sketches/arquitetura-pilha.png" alt="" width="950" height="510">
+              <img src="/assets/sketches/arquitetura-pilha.png" alt="" width="1280" height="720">
             </picture>
           </a>
+          <details class="ler">
+            <summary><span class="quando-fechado">Ler mais</span><span class="quando-aberto">Ler menos</span></summary>
+          <p>Já montei suíte grande em Cypress e em Playwright. O framework muda, mas o que derruba uma suíte grande é sempre o mesmo: o teste que ninguém entende quando falha, o teste lento e o teste que quebra sem o produto ter mudado. Na Atlas, em 2024, propus a primeira suíte em Playwright com TypeScript, quando a automação estava dividida entre Selenium e Cypress. Ela virou o padrão, e sigo entre os principais contribuidores. O login fica numa fixture, então cada teste já começa logado, e o Page Object guarda o elemento como o usuário o enxerga, pelo papel e pelo nome na tela, e não uma lista de seletores em&nbsp;texto.</p>
+          <p>Na Acerto, levei a suíte Cypress de page objects para custom commands, como o Cypress recomenda. Um spec orientado a dados passou a rodar para todos os credores, no lugar de um spec copiado para cada um, com mock parametrizado e login por API. Na pipeline, a suíte rodava em paralelo, separada por tags de smoke, regressão e&nbsp;contrato.</p>
+          <p>Em 2025 apresentei ao chapter de QA da Atlas como organizar um projeto grande de automação, numa releitura de um artigo do Filip Hric adaptada ao Playwright. São três critérios. O primeiro é a legibilidade: título que diz o que o teste prova e mensagem no expect. O segundo é a velocidade: preparar o estado por API ou banco e esperar pela resposta da rede, não por tempo fixo. O terceiro é o custo humano: nem tudo vale automatizar, e quanto mais frágil o teste, mais caro fica&nbsp;mantê-lo.</p>
+          </details>
           <figcaption class="dica">Toque para ampliar</figcaption>
         </figure>
       </div>
