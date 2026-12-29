@@ -20,6 +20,7 @@ src/
 functions/_middleware.js Cloudflare Pages function
 scripts/
   i18n.mjs               extracts translatable units, renders a language
+  fingerprint.mjs        content-hash names for images and the HTML rewrite
   build.mjs              builds dist/
   serve.mjs              local server, optionally emulating Cloudflare Pages
 tests/
@@ -59,6 +60,12 @@ The first article ships before its launch date (9 Dec 2026, 08:00 in São Paulo)
 - **At the launch instant:** the link and the page open by themselves, with no new deploy.
 
 The Cloudflare function enforces this on the server. The page enforces it in the browser too.
+
+### Cache: HTML revalidates, assets keep a hash in the name
+
+Source files keep stable names (`harness-esteira-celular.webp`). The build writes `harness-esteira-celular.<hash>.webp`, where `<hash>` is the first 8 hex characters of the file’s SHA-256, and rewrites every HTML reference (`src`, `srcset`, `<source>`, `<link>`, lightbox `href`, `og:image`) in Portuguese, English and Spanish. CSS and JavaScript stay inline, so they travel with the HTML.
+
+HTML is served with `Cache-Control: no-cache`, so the next visit picks up the new names. Fingerprinted assets are served with `Cache-Control: public, max-age=31536000, immutable`. `/favicon.ico` and `/apple-touch-icon.png` stay at the well-known paths for browsers that ask for them directly; the pages themselves use the hashed copies.
 
 ## Tests
 

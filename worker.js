@@ -75,6 +75,10 @@ function objectKey(pathname) {
   return p;
 }
 
+function fingerprinted(key) {
+  return /\.[0-9a-f]{8}\.[a-z0-9]+$/i.test(key);
+}
+
 function extraHeaders(key) {
   const headers = {
     "X-Content-Type-Options": "nosniff",
@@ -82,7 +86,11 @@ function extraHeaders(key) {
     "X-Frame-Options": "DENY",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=(), interest-cohort=()",
   };
-  if (key.startsWith("assets/")) headers["Cache-Control"] = "public, max-age=604800";
+  // HTML must be revalidated so the next visit picks up the new fingerprinted URLs.
+  // CSS and JS are inline, so they travel with the HTML.
+  if (key.endsWith(".html")) headers["Cache-Control"] = "no-cache";
+  else if (fingerprinted(key)) headers["Cache-Control"] = "public, max-age=31536000, immutable";
+  else if (key.startsWith("assets/")) headers["Cache-Control"] = "no-cache";
   return headers;
 }
 

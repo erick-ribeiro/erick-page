@@ -29,8 +29,8 @@ test('narrow screens load the vertical figures, wide screens keep the horizontal
   await expect.poll(async () => page.locator('#playwright figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('arquitetura-pilha-celular');
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.reload();
-  await expect.poll(async () => page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('harness-esteira.webp');
-  await expect.poll(async () => page.locator('#playwright figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toContain('arquitetura-pilha.webp');
+  await expect.poll(async () => page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/harness-esteira(?:\.[0-9a-f]{8})?\.webp/);
+  await expect.poll(async () => page.locator('#playwright figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/arquitetura-pilha(?:\.[0-9a-f]{8})?\.webp/);
   expect(await page.locator('#harness figure img').evaluate((img: HTMLImageElement) => img.currentSrc)).not.toContain('celular');
 });
 
@@ -44,7 +44,7 @@ for (const lang of ['pt', 'en', 'es'] as const) {
     await expect(dialog).toBeVisible();
     await expect(dialog).toHaveJSProperty('open', true);
     const narrow = (page.viewportSize()?.width ?? 1280) <= 640;
-    await expect(dialog.locator('img')).toHaveAttribute('src', narrow ? /harness-esteira-celular/ : /harness-esteira\.(webp|png)/);
+    await expect(dialog.locator('img')).toHaveAttribute('src', narrow ? /harness-esteira-celular/ : /harness-esteira(?:\.[0-9a-f]{8})?\.(webp|png)/);
     await expect(dialog.locator('.lupa-fechar')).toBeFocused();
     const view = page.viewportSize()!;
     const box = await dialog.locator('img').boundingBox();
@@ -79,7 +79,7 @@ test('without JS the figure link still opens the image file', { tag: '@once' }, 
   const page = await context.newPage();
   await page.goto(LANGS.pt.home);
   const href = await page.locator('#harness a.ampliar').getAttribute('href');
-  expect(href).toBe('/assets/sketches/harness-esteira.png');
+  expect(href).toMatch(/^\/assets\/sketches\/harness-esteira\.[0-9a-f]{8}\.png$/);
   const res = await page.request.get(href!);
   expect(res.status()).toBe(200);
   await context.close();

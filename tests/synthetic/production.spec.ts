@@ -72,6 +72,18 @@ test('security headers are set', async ({ request }) => {
   expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
 });
 
+test('HTML is revalidated and fingerprinted assets can be cached for a long time', async ({ request }) => {
+  const home = await request.get(LANGS.pt.home);
+  expect(home.status()).toBe(200);
+  expect(home.headers()['cache-control'] ?? '').toMatch(/no-cache/);
+  const html = await home.text();
+  const hashed = /\/assets\/sketches\/harness-esteira-celular\.[0-9a-f]{8}\.webp/.exec(html)?.[0];
+  expect(hashed, 'fingerprinted mobile sketch in HTML').toBeTruthy();
+  const asset = await request.get(hashed!);
+  expect(asset.status(), hashed).toBe(200);
+  expect(asset.headers()['cache-control']).toBe('public, max-age=31536000, immutable');
+});
+
 test('a real browser renders the home page with no errors', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));

@@ -22,5 +22,5 @@ test('the article diagram swaps to the tall version on narrow screens', async ({
   await openAt(page, '/en/ai-in-qa-is-a-process/');
   const src = await page.locator('figure img').evaluate((img: HTMLImageElement) => img.currentSrc);
   const narrow = (page.viewportSize()?.width ?? 1280) <= 700;
-  expect(src).toContain(narrow || isMobile ? 'diagrama-harness-celular-en.png' : 'diagrama-harness-en.png');
+  expect(src).toMatch(narrow || isMobile ? /diagrama-harness-celular-en(?:\.[0-9a-f]{8})?\.png/ : /diagrama-harness-en(?:\.[0-9a-f]{8})?\.png/);
 });
