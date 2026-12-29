@@ -79,5 +79,9 @@ test('a real browser renders the home page with no errors', async ({ page }) => 
   await page.goto(LANGS.en.home);
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Erick Ribeiro');
   await expect(page.locator('#harness figure')).toBeVisible();
+  await expect(page.locator('#harness .resumo')).toBeVisible();
+  await expect(page.locator('#harness details.ler p').first()).toBeHidden();
+  expect(await page.content()).toContain('An orchestrator skill knows the life cycle of a test task');
+  expect(await page.content()).toContain('At Atlas, I rolled out tests that walk the user’s path through the critical payment flows');
   expect(errors).toEqual([]);
 });

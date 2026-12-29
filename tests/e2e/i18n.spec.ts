@@ -17,12 +17,14 @@ for (const lang of ['en', 'es'] as const) {
 
   test(`${lang}: no Portuguese text left on the home page or in its screen-reader labels`, { tag: '@once' }, async ({ page }) => {
     await openAt(page, LANGS[lang].home);
+    // innerText skips closed <details>; textContent still sees the full original copy in the HTML.
     const visible = (await page.locator('body').innerText()).replace(/\s+/g, ' ');
+    const allText = ((await page.locator('body').textContent()) ?? '').replace(/\s+/g, ' ');
     const labels = await page.locator('[aria-label], img[alt]').evaluateAll((els) =>
       els.map((e) => e.getAttribute('aria-label') ?? e.getAttribute('alt') ?? '').join(' | '),
     );
     const head = [await page.title(), await page.locator('meta[name="description"]').getAttribute('content')].join(' | ');
-    const leftovers = portuguese.filter((pt) => visible.includes(pt) || labels.includes(pt) || head.includes(pt));
+    const leftovers = portuguese.filter((pt) => visible.includes(pt) || allText.includes(pt) || labels.includes(pt) || head.includes(pt));
     expect(leftovers).toEqual([]);
   });
 
