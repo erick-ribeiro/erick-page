@@ -32,11 +32,33 @@ for (const lang of ['pt', 'en', 'es'] as const) {
     await expect(dialog).toHaveJSProperty('open', true);
     await expect(dialog.locator('img')).toHaveAttribute('src', /harness-esteira/);
     await expect(dialog.locator('.lupa-fechar')).toBeFocused();
+    const view = page.viewportSize()!;
+    const box = await dialog.locator('img').boundingBox();
+    expect(box, 'lightbox image box').toBeTruthy();
+    expect(box!.x).toBeGreaterThanOrEqual(-1);
+    expect(box!.y).toBeGreaterThanOrEqual(-1);
+    expect(box!.x + box!.width).toBeLessThanOrEqual(view.width + 1);
+    expect(box!.y + box!.height).toBeLessThanOrEqual(view.height + 1);
     await page.keyboard.press('Escape');
     await expect(dialog).toHaveJSProperty('open', false);
     await expect(link).toBeFocused();
   });
 }
+
+test('portrait lightbox shows the rotate hint, landscape hides it', { tag: '@once' }, async ({ page }) => {
+  await page.setViewportSize({ width: 402, height: 874 });
+  await openAt(page, LANGS.pt.home);
+  await page.locator('#harness a.ampliar').click();
+  await expect(page.locator('.lupa-giro')).toBeVisible();
+  await expect(page.locator('.lupa-giro')).toHaveText('Gire o celular para ver maior');
+  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 874, height: 402 });
+  await page.locator('#playwright a.ampliar').click();
+  await expect(page.locator('.lupa-giro')).toBeHidden();
+  const box = await page.locator('dialog.lupa img').boundingBox();
+  expect(box!.width).toBeLessThanOrEqual(874);
+  expect(box!.height).toBeLessThanOrEqual(402);
+});
 
 test('without JS the figure link still opens the image file', { tag: '@once' }, async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
