@@ -528,16 +528,26 @@ dialog.lupa[open]{display:flex;flex-direction:column}
   font:italic 1.0625rem/1.2 var(--serif);
   text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.2em;
 }
-.lupa-palco{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:12px;touch-action:pan-x pan-y pinch-zoom}
-.lupa-palco img{display:block;width:auto;max-width:none;height:auto;margin:0}
-@media (max-width:759px){
-  .lupa-palco{display:block}
-  .lupa-palco img{width:240%}
+.lupa-palco{
+  flex:1;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  display:flex;align-items:center;justify-content:center;
+  padding:12px;touch-action:pan-x pan-y pinch-zoom;
+}
+.lupa-palco img{
+  display:block;width:auto;height:auto;max-width:100%;max-height:100%;
+  object-fit:contain;object-position:center;margin:auto;
+}
+.lupa-palco.is-zoom{align-items:flex-start;justify-content:flex-start}
+.lupa-palco.is-zoom img{max-width:none;max-height:none;margin:0}
+.lupa-giro{
+  display:none;flex:none;margin:0;padding:10px 16px 16px;
+  text-align:center;font-style:italic;font-size:1rem;line-height:1.4;color:var(--muted);
+}
+@media (orientation:portrait){
+  dialog.lupa[open] .lupa-giro{display:block}
 }
 @media (min-width:760px){
   .dica{display:none}
-  .lupa-palco{display:flex;align-items:center;justify-content:center}
-  .lupa-palco img{max-width:100%;max-height:calc(100dvh - 88px);width:auto}
 }
 @media print{
   dialog.lupa,.dica{display:none!important}
@@ -790,20 +800,46 @@ dialog.lupa[open]{display:flex;flex-direction:column}
   <div class="lupa-palco">
     <img src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==" alt="">
   </div>
+  <p class="lupa-giro">Gire o celular para ver maior</p>
 </dialog>
 <script>
 (function(){
   var d=document.getElementById("lupa");
   if(!d||typeof d.showModal!=="function")return;
   var img=d.querySelector("img");
+  var palco=d.querySelector(".lupa-palco");
   var fechar=d.querySelector(".lupa-fechar");
   var origem=null;
+  var escala=1,baseW=0,baseH=0,pin0=0,esc0=1,arrastou=false;
+  function dist(t){
+    var dx=t[0].clientX-t[1].clientX,dy=t[0].clientY-t[1].clientY;
+    return Math.sqrt(dx*dx+dy*dy);
+  }
+  function medir(){
+    img.style.width="";
+    img.style.height="";
+    palco.classList.remove("is-zoom");
+    escala=1;
+    palco.scrollLeft=0;
+    palco.scrollTop=0;
+    var r=img.getBoundingClientRect();
+    baseW=r.width;
+    baseH=r.height;
+  }
+  function aplicar(n){
+    escala=Math.min(4,Math.max(1,n));
+    if(escala<=1.01){medir();return}
+    palco.classList.add("is-zoom");
+    img.style.width=(baseW*escala)+"px";
+    img.style.height="auto";
+  }
   function abrir(a){
     var pic=a.querySelector("img");
     img.src=pic.currentSrc||pic.src;
     img.alt=a.getAttribute("aria-label")||"";
     origem=a;
     d.showModal();
+    medir();
     fechar.focus();
   }
   document.querySelectorAll("a.ampliar").forEach(function(a){
@@ -813,11 +849,34 @@ dialog.lupa[open]{display:flex;flex-direction:column}
       abrir(a);
     });
   });
+  img.addEventListener("load",function(){if(d.open)medir()});
+  palco.addEventListener("touchstart",function(e){
+    arrastou=false;
+    if(e.touches.length===2){
+      pin0=dist(e.touches);
+      esc0=escala;
+    }
+  },{passive:true});
+  palco.addEventListener("touchmove",function(e){
+    if(e.touches.length===2&&pin0){
+      e.preventDefault();
+      arrastou=true;
+      aplicar(esc0*dist(e.touches)/pin0);
+    }else if(e.touches.length===1&&escala>1){
+      arrastou=true;
+    }
+  },{passive:false});
+  palco.addEventListener("touchend",function(){pin0=0});
+  window.addEventListener("resize",function(){if(d.open)medir()});
   fechar.addEventListener("click",function(){d.close()});
-  d.addEventListener("click",function(e){if(e.target===d||e.target.classList.contains("lupa-palco"))d.close()});
+  d.addEventListener("click",function(e){
+    if(arrastou){arrastou=false;return}
+    if(e.target===d||e.target===palco)d.close();
+  });
   d.addEventListener("close",function(){
     if(origem)origem.focus();
     origem=null;
+    medir();
     img.src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///ywAAAAAAQABAAACAUwAOw==";
     img.alt="";
   });
